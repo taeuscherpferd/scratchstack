@@ -1,18 +1,130 @@
 import { Image as TauriImage } from "@tauri-apps/api/image";
-import { renderCanvas } from "@/features/drawing/engine/renderCanvas";
+import { renderCanvas, type CanvasViewport } from "@/features/drawing/engine/renderCanvas";
 import type { CanvasDocument } from "@/features/drawing/model/canvasTypes";
 
-function renderExportCanvas(document: CanvasDocument): HTMLCanvasElement {
+type PixelBounds = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
+
+type CanvasExportOptions = {
+  includeBackground?: boolean;
+};
+
+const exportCanvasClassName = "scratchstack-export-canvas";
+
+function createExportCanvas(width: number, height: number): HTMLCanvasElement {
   const canvas = window.document.createElement("canvas");
-  canvas.style.width = `${document.width}px`;
-  canvas.style.height = `${document.height}px`;
+  canvas.className = exportCanvasClassName;
+  canvas.style.height = `${height}px`;
+  canvas.style.left = "-10000px";
+  canvas.style.position = "fixed";
+  canvas.style.top = "0";
+  canvas.style.width = `${width}px`;
   window.document.body.append(canvas);
-  renderCanvas(canvas, document);
   return canvas;
 }
 
+function renderExportCanvas(document: CanvasDocument, viewport: CanvasViewport): HTMLCanvasElement {
+  const canvas = createExportCanvas(viewport.width, viewport.height);
+  renderCanvas(canvas, document, { viewport });
+  return canvas;
+}
+
+function findContentPixelBounds(imageData: ImageData): PixelBounds | undefined {
+  let left = imageData.width;
+  let top = imageData.height;
+  let right = -1;
+  let bottom = -1;
+
+  for (let y = 0; y < imageData.height; y += 1) {
+    for (let x = 0; x < imageData.width; x += 1) {
+      const alpha = imageData.data[(y * imageData.width + x) * 4 + 3];
+
+      if (alpha === 0) {
+        continue;
+      }
+
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = Math.max(bottom, y);
+    }
+  }
+
+  if (right < left || bottom < top) {
+    return undefined;
+  }
+
+  return { left, top, right, bottom };
+}
+
+function pixelBoundsToViewport(bounds: PixelBounds, dpr: number): CanvasViewport {
+  return {
+    x: bounds.left / dpr,
+    y: bounds.top / dpr,
+    width: (bounds.right - bounds.left + 1) / dpr,
+    height: (bounds.bottom - bounds.top + 1) / dpr,
+  };
+}
+
+function getFullCanvasViewport(document: CanvasDocument): CanvasViewport {
+  return {
+    x: 0,
+    y: 0,
+    width: document.width,
+    height: document.height,
+  };
+}
+
+function getContentViewport(document: CanvasDocument): CanvasViewport {
+  const maskDocument: CanvasDocument = {
+    ...document,
+    background: { type: "transparent" },
+  };
+  const maskCanvas = renderExportCanvas(maskDocument, getFullCanvasViewport(document));
+  const ctx = maskCanvas.getContext("2d");
+
+  if (!ctx) {
+    maskCanvas.remove();
+    return getFullCanvasViewport(document);
+  }
+
+  const bounds = findContentPixelBounds(ctx.getImageData(0, 0, maskCanvas.width, maskCanvas.height));
+  const dpr = maskCanvas.width / document.width;
+  maskCanvas.remove();
+
+  if (!bounds) {
+    return getFullCanvasViewport(document);
+  }
+
+  return pixelBoundsToViewport(bounds, dpr);
+}
+
+function getRenderDocument(document: CanvasDocument, includeBackground: boolean): CanvasDocument {
+  if (includeBackground) {
+    return document;
+  }
+
+  return {
+    ...document,
+    background: { type: "transparent" },
+  };
+}
+
+function renderCroppedExportCanvas(
+  document: CanvasDocument,
+  options: CanvasExportOptions = {},
+): HTMLCanvasElement {
+  const viewport = getContentViewport(document);
+  const renderDocument = getRenderDocument(document, options.includeBackground ?? true);
+  return renderExportCanvas(renderDocument, viewport);
+}
+
 export function exportCanvasDocument(document: CanvasDocument): Promise<Blob> {
-  const canvas = renderExportCanvas(document);
+  const canvas = renderCroppedExportCanvas(document);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -27,8 +139,11 @@ export function exportCanvasDocument(document: CanvasDocument): Promise<Blob> {
   });
 }
 
-export async function exportCanvasImage(document: CanvasDocument): Promise<TauriImage> {
-  const canvas = renderExportCanvas(document);
+export async function exportCanvasImage(
+  document: CanvasDocument,
+  options: CanvasExportOptions = {},
+): Promise<TauriImage> {
+  const canvas = renderCroppedExportCanvas(document, options);
   const ctx = canvas.getContext("2d");
   canvas.remove();
 

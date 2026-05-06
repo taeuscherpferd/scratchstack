@@ -1,6 +1,17 @@
 import { renderStroke } from "@/features/drawing/engine/drawStroke";
 import type { CanvasBackground, CanvasDocument } from "@/features/drawing/model/canvasTypes";
 
+export type CanvasViewport = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type CanvasRenderOptions = {
+  viewport?: CanvasViewport;
+};
+
 function renderBackground(
   ctx: CanvasRenderingContext2D,
   background: CanvasBackground,
@@ -21,7 +32,11 @@ function renderBackground(
   ctx.fillRect(0, 0, width, height);
 }
 
-export function renderCanvas(canvas: HTMLCanvasElement, document: CanvasDocument): void {
+export function renderCanvas(
+  canvas: HTMLCanvasElement,
+  document: CanvasDocument,
+  options: CanvasRenderOptions = {},
+): void {
   const ctx = canvas.getContext("2d");
 
   if (!ctx) {
@@ -30,13 +45,20 @@ export function renderCanvas(canvas: HTMLCanvasElement, document: CanvasDocument
 
   const dpr = window.devicePixelRatio || 1;
   const rect = canvas.getBoundingClientRect();
+  const viewport = options.viewport ?? {
+    x: 0,
+    y: 0,
+    width: rect.width,
+    height: rect.height,
+  };
 
-  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  canvas.width = Math.max(1, Math.ceil(viewport.width * dpr));
+  canvas.height = Math.max(1, Math.ceil(viewport.height * dpr));
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, rect.width, rect.height);
-  renderBackground(ctx, document.background, rect.width, rect.height);
+  ctx.clearRect(0, 0, viewport.width, viewport.height);
+  renderBackground(ctx, document.background, viewport.width, viewport.height);
+  ctx.translate(-viewport.x, -viewport.y);
 
   for (const stroke of document.strokes) {
     renderStroke(ctx, stroke);

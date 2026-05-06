@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import {
   Brush,
   Clipboard,
@@ -116,12 +117,14 @@ export const DrawingToolbar = ({ onOpenStack }: DrawingToolbarProps) => {
     await writeFile(path, await blobToBytes(blob));
   };
 
-  const handleCopy = async () => {
+  const handleCopy = async (event: MouseEvent<HTMLButtonElement>) => {
     if (!activeNote) {
       return;
     }
 
-    const image = await exportCanvasImage(activeNote.canvas);
+    const image = await exportCanvasImage(activeNote.canvas, {
+      includeBackground: !event.altKey,
+    });
 
     try {
       await writeImage(image);
@@ -174,7 +177,10 @@ export const DrawingToolbar = ({ onOpenStack }: DrawingToolbarProps) => {
         <Trash2 size={18} />
       </IconButton>
       <Divider />
-      <IconButton label="Copy PNG" onClick={() => void handleCopy()}>
+      <IconButton
+        label="Copy PNG. Alt-click copies without background"
+        onClick={(event) => void handleCopy(event)}
+      >
         <Copy size={18} />
       </IconButton>
       <IconButton label="Export PNG" onClick={() => void handleExport()}>
