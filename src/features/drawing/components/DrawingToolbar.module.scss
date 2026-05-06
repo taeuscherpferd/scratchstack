@@ -1,0 +1,24 @@
+.toolbar {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  max-width: calc(100vw - 48px);
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(207, 216, 220, 0.8);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 760px) {
+  .toolbar {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    flex-wrap: wrap;
+  }
+}

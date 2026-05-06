@@ -1,0 +1,36 @@
+.button {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-muted);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    color: #9aa8ae;
+    cursor: default;
+  }
+}
+
+.active {
+  color: #ffffff;
+  background: var(--accent);
+
+  &:hover:not(:disabled) {
+    background: var(--accent-strong);
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capability for the main window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:image:allow-new",
+    "core:window:allow-set-always-on-top",
+    "clipboard-manager:default",
+    "clipboard-manager:allow-write-image",
+    "dialog:default",
+    "dialog:allow-save",
+    "fs:default",
+    "fs:allow-appdata-meta-recursive",
+    "fs:allow-appdata-read-recursive",
+    "fs:allow-appdata-write-recursive",
+    "fs:allow-exists",
+    "fs:allow-mkdir",
+    "fs:allow-read-dir",
+    "fs:allow-read-text-file",
+    "fs:allow-remove",
+    "fs:allow-write-file",
+    "fs:allow-write-text-file",
+    "fs:create-app-specific-dirs",
+    "fs:scope-appdata-recursive",
+    "fs:write-files",
+    "global-shortcut:default",
+    "opener:default",
+    "os:default",
+    "shell:default"
+  ]
+}

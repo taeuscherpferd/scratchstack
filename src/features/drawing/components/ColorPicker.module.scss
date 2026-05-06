@@ -1,0 +1,37 @@
+.group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.swatchWrapper {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  background: var(--swatch-color);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.active {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 4px #ffffff;
+}
+
+.colorInput {
+  position: absolute;
+  inset: 0;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  pointer-events: none;
+}
