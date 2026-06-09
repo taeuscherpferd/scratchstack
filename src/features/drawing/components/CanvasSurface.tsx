@@ -38,6 +38,10 @@ export const CanvasSurface = () => {
   useCanvasRenderer(canvas, renderedDocument);
   useCanvasResize(canvas, requestRerender);
 
+  const preventContextMenu = useCallback((event: React.MouseEvent<HTMLCanvasElement>) => {
+    event.preventDefault();
+  }, []);
+
   if (!activeNote) {
     return <section className={styles.surface} />;
   }
@@ -47,6 +51,7 @@ export const CanvasSurface = () => {
       <canvas
         ref={setCanvas}
         className={`${styles.canvas} ${isTransparent ? styles.transparentCanvas : ""}`}
+        onContextMenu={preventContextMenu}
         onPointerCancel={cancelStroke}
         onPointerDown={startStroke}
         onPointerMove={continueStroke}
